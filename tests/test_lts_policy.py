@@ -78,5 +78,7 @@ def test_weekly_validation_uses_the_shared_tool_manifest() -> None:
     assert "--upgrade" not in install
     assert "--no-deps" not in install
     assert "python -m pip check" in install
-    assert '"homeassistant==${{ matrix.homeassistant }}"' in install
+    assert '"homeassistant==$HA_VERSION"' in install
+    assert installs[0]["env"]["HA_VERSION"] == "${{ steps.ha_target.outputs.version }}"
+    assert installs[0]["env"]["HA_HELPER_COMMIT"] == "${{ steps.ha_target.outputs.helper_commit }}"
     assert '"pytest-homeassistant-custom-component==${{ matrix.pytest_homeassistant }}"' in install

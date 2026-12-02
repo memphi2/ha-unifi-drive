@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.9.0 - Storage diagnostics and runtime hardening
+
+Promotes the storage diagnostics and reliability improvements from `0.9.0b1`
+to the stable channel. Existing `0.8.0+` entries update in place.
+
+- Includes API-key metadata fallbacks, optional SSD-cache/SMART diagnostics,
+  multi-pool normalization, bounded metadata polling and the runtime/Recorder
+  regression coverage described in the beta entry below.
+- Fixes the Wake-on-LAN test's deprecated DeviceInfo dictionary access while
+  retaining coverage for older Home Assistant versions.
+- CI resolves the latest stable Home Assistant version on each run and pins
+  its official test helpers and constraints to the matching Core commit.
+  The advertised HA `2024.8.0` minimum remains a separate required test leg.
+- Validates the complete suite on HA `2024.8.0`, stable `2026.11.3` and
+  `2026.12.0b6`. December evidence is beta-only, not a stable-release or live
+  hardware compatibility claim.
+- Keeps dependency-transparency work explicitly open in the quality metadata.
+
+Cached offline readings, Wake-on-LAN and experimental local controls remain
+unchanged. No destructive snapshot actions, global Recorder changes, new domain
+migration or separate client-library dependency are introduced. Versions before
+`0.8.0` still require removal and reinstallation as explained in the release notes.
+
 ## v0.9.0b1 - Storage diagnostics and runtime hardening (Beta 1)
 
 This is an opt-in prerelease. The stable release channel remains unchanged.

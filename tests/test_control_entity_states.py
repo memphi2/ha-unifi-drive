@@ -430,7 +430,11 @@ async def test_wake_on_lan_button_reports_missing_config_and_send_failures() -> 
     button = UnifiUnasWakeOnLanButton(coordinator, missing_entry)
 
     assert button.available is False
-    assert button.device_info["configuration_url"] == "https://unas.local"
+    info = button.device_info
+    configuration_url = (
+        info["configuration_url"] if isinstance(info, dict) else info.configuration_url
+    )
+    assert configuration_url == "https://unas.local"
     with pytest.raises(Exception) as err:
         await button.async_press()
     assert getattr(err.value, "translation_key", None) == "wake_on_lan_mac_missing"

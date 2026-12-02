@@ -183,15 +183,11 @@ WORKFLOW_CANONICAL_USES_PATTERN = re.compile(
     r"^\s*(?:-\s+)?uses:\s*(?P<action>[^@\s]+)@(?P<ref>\S+)"
     r"(?:\s+#\s*(?P<comment>\S+).*)?$"
 )
-VALIDATE_WORKFLOW_HA_REQUIREMENT_PATTERN = re.compile(
-    r"homeassistant==\$\{\{\s*matrix\.homeassistant\s*\}\}"
-)
 VALIDATE_WORKFLOW_PYTHON_PATTERN = re.compile(r"python:\s*[\"']?3\.14[\"']?")
 VALIDATE_WORKFLOW_MINIMUM_PYTHON_PATTERN = re.compile(r"python:\s*[\"']?3\.12[\"']?")
 RELEASE_WORKFLOW_PYTHON_PATTERN = re.compile(r"python-version:\s*[\"']?3\.14[\"']?")
-CURRENT_HOMEASSISTANT_TARGET = "2026.11.0"
+CURRENT_HOMEASSISTANT_TARGET = "latest"
 CURRENT_PYTEST_HOMEASSISTANT = "core"
-CURRENT_HA_HELPER_COMMIT = "74cf5a49c63ed8d4d87717844bf14f79c28c9cea"
 WORKFLOW_HOMEASSISTANT_MATRIX_PATTERN = re.compile(
     r"homeassistant:\s*[\"']([^\"']+)[\"']"
 )
@@ -869,14 +865,23 @@ def check_validate_workflow_homeassistant_target() -> None:
         missing.append("pytest-homeassistant-custom-component 0.13.152")
     if f'"{CURRENT_PYTEST_HOMEASSISTANT}"' not in workflow_text:
         missing.append("official Home Assistant core test helpers")
-    if f'helper_commit: "{CURRENT_HA_HELPER_COMMIT}"' not in workflow_text:
-        missing.append("immutable matching core test-helper commit")
+    for marker in (
+        'python scripts/resolve_ha_test_target.py "$HA_TARGET"',
+        "HA_TARGET: ${{ matrix.homeassistant }}",
+        "HA_VERSION: ${{ steps.ha_target.outputs.version }}",
+        "HA_HELPER_COMMIT: ${{ steps.ha_target.outputs.helper_commit }}",
+        "EXPECTED_HOMEASSISTANT_VERSION: ${{ steps.ha_target.outputs.version }}",
+        "EXPECTED_HELPER_COMMIT: ${{ steps.ha_target.outputs.helper_commit }}",
+        "${HA_HELPER_COMMIT:-$HA_VERSION}/homeassistant/package_constraints.txt",
+    ):
+        if marker not in workflow_text:
+            missing.append(f"resolved HA target gate: {marker}")
     if "pytest-homeassistant @ git+https://github.com/home-assistant/core.git@${HA_HELPER_COMMIT}#subdirectory=packages/pytest-homeassistant" not in workflow_text:
         missing.append("official core test-helper installation")
     if 'helper.get("vcs_info", {}).get("commit_id") != commit' not in workflow_text:
         missing.append("installed official test-helper provenance assertion")
-    if not VALIDATE_WORKFLOW_HA_REQUIREMENT_PATTERN.search(workflow_text):
-        missing.append('"homeassistant==${{ matrix.homeassistant }}"')
+    if '"homeassistant==$HA_VERSION"' not in workflow_text:
+        missing.append('"homeassistant==$HA_VERSION"')
     if "package_constraints.txt" not in workflow_text:
         missing.append("Home Assistant package constraints")
     if "pytest-homeassistant-custom-component==${{ matrix.pytest_homeassistant }}" not in workflow_text:
