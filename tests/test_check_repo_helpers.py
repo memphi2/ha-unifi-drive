@@ -446,7 +446,12 @@ def test_workflow_python_versions_require_compatibility_matrix(
 
 
 @pytest.mark.parametrize("removed", [
-    '"core"', 'helper_commit: "74cf5a49c63ed8d4d87717844bf14f79c28c9cea"',
+    '"core"', 'homeassistant: "latest"',
+    'python scripts/resolve_ha_test_target.py "$HA_TARGET"',
+    "HA_HELPER_COMMIT: ${{ steps.ha_target.outputs.helper_commit }}",
+    "HA_VERSION: ${{ steps.ha_target.outputs.version }}",
+    "EXPECTED_HOMEASSISTANT_VERSION: ${{ steps.ha_target.outputs.version }}",
+    "EXPECTED_HELPER_COMMIT: ${{ steps.ha_target.outputs.helper_commit }}",
     "python -m pip check", 'helper.get("vcs_info", {}).get("commit_id") != commit',
     "pytest-homeassistant @ git+https://github.com/home-assistant/core.git",
 ])

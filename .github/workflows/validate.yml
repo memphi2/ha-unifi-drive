@@ -49,10 +49,9 @@ jobs:
           - homeassistant: "2024.8.0"
             python: "3.12"
             pytest_homeassistant: "0.13.152"
-          - homeassistant: "2026.11.0"
+          - homeassistant: "latest"
             python: "3.14"
             pytest_homeassistant: "core"
-            helper_commit: "74cf5a49c63ed8d4d87717844bf14f79c28c9cea"
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,9 +62,17 @@ jobs:
           python-version: ${{ matrix.python }}
           check-latest: true
 
+      - name: Resolve Home Assistant test target
+        id: ha_target
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HA_TARGET: ${{ matrix.homeassistant }}
+        run: python scripts/resolve_ha_test_target.py "$HA_TARGET"
+
       - name: Install test dependencies
         env:
-          HA_HELPER_COMMIT: ${{ matrix.helper_commit }}
+          HA_VERSION: ${{ steps.ha_target.outputs.version }}
+          HA_HELPER_COMMIT: ${{ steps.ha_target.outputs.helper_commit }}
         run: |
           if [ -n "$HA_HELPER_COMMIT" ]; then
             helper="pytest-homeassistant @ git+https://github.com/home-assistant/core.git@${HA_HELPER_COMMIT}#subdirectory=packages/pytest-homeassistant"
@@ -73,9 +80,9 @@ jobs:
             helper="pytest-homeassistant-custom-component==${{ matrix.pytest_homeassistant }}"
           fi
           python -m pip install \
-            -c "https://raw.githubusercontent.com/home-assistant/core/${{ matrix.homeassistant }}/homeassistant/package_constraints.txt" \
+            -c "https://raw.githubusercontent.com/home-assistant/core/${HA_HELPER_COMMIT:-$HA_VERSION}/homeassistant/package_constraints.txt" \
             -r requirements/ci/requirements.txt \
-            "homeassistant==${{ matrix.homeassistant }}" \
+            "homeassistant==$HA_VERSION" \
             "$helper" \
             "josepy<2.0; python_version < '3.13'"
           python -m pip check
@@ -100,8 +107,8 @@ jobs:
           print(f"Home Assistant test version: {version}")
           PY
         env:
-          EXPECTED_HOMEASSISTANT_VERSION: ${{ matrix.homeassistant }}
-          EXPECTED_HELPER_COMMIT: ${{ matrix.helper_commit }}
+          EXPECTED_HOMEASSISTANT_VERSION: ${{ steps.ha_target.outputs.version }}
+          EXPECTED_HELPER_COMMIT: ${{ steps.ha_target.outputs.helper_commit }}
           EXPECTED_LEGACY_HELPER: ${{ matrix.pytest_homeassistant }}
 
       - name: Run repository checks

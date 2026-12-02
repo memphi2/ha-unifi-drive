@@ -18,8 +18,8 @@ rules:
     status: done
     comment: Setup, discovery, reauth and reconfigure are UI-driven.
   dependency-transparency:
-    status: done
-    comment: The external discovery dependency and its minimum version are declared in manifest.json; it is not exactly pinned.
+    status: todo
+    comment: The discovery dependency is still a minimum range rather than an exact pin; public build/tag provenance remains unverified.
   docs-actions:
     status: done
     comment: README documents services and entity actions.

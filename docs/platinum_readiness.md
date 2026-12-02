@@ -20,6 +20,7 @@ Home Assistant tier.
 
 | Rule | Remaining work |
 | --- | --- |
+| dependency-transparency | The discovery dependency uses a minimum version range rather than an exact pin; public build/tag provenance remains unverified. |
 | brands | Custom-integration icons exist in the external brands repository, but the full Core icon/logo requirement is not verified. Asset hygiene and HACS metadata are separate concerns. |
 | config-flow-test-coverage | Complete HA-driven tests of every setup, options, reauth and reconfigure branch. Helper coverage alone is insufficient. |
 | entity-unavailable | Monitoring intentionally retains last-known readings while Device online reports offline. This does not fully satisfy HA's sensor availability rule. Keep WOL usable and resolve this as an explicit compatibility decision. |
