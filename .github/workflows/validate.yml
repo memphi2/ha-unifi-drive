@@ -1,0 +1,189 @@
+name: Validate
+
+on:
+  push:
+    branches:
+      - main
+      - "v*"
+      - chore/**
+      - feature/**
+  pull_request:
+  schedule:
+    - cron: "0 3 * * 0"
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  hacs:
+    name: HACS
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: HACS validation
+        uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa # main
+        with:
+          category: integration
+
+  hassfest:
+    name: Hassfest
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Hassfest validation
+        uses: home-assistant/actions/hassfest@86d4564712fa02543c808e3a693dd04f9d3f8361 # master
+
+  static_checks:
+    name: Repository hygiene and lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          check-latest: true
+
+      - name: Install tools
+        run: python -m pip install -r requirements/ci/requirements.txt
+
+      - name: Verify Git identities and history
+        run: python scripts/check_git_privacy.py
+
+      - name: Run repository checks
+        env:
+          UNIFI_UNAS_FORBIDDEN_MARKERS: ${{ vars.UNIFI_UNAS_FORBIDDEN_MARKERS }}
+        run: python scripts/check_repo.py
+
+      - name: Run lint checks
+        run: ruff check custom_components tests scripts
+
+      - name: Run security checks
+        run: bandit -q -r custom_components scripts
+
+      - name: Compile integration and tests
+        run: python -m compileall -q custom_components/unifi_unas tests
+
+      - name: Check committed whitespace
+        run: git diff-tree --root -m --check HEAD
+
+  repository_checks:
+    needs: static_checks
+    if: ${{ !cancelled() }}
+    name: Repository checks (${{ matrix.homeassistant }}, ${{ matrix.python }}, ${{ matrix.pytest_homeassistant }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - homeassistant: "2026.6.0"
+            python: "3.14"
+            pytest_homeassistant: "0.13.336"
+          - homeassistant: "latest"
+            python: "3.14"
+            pytest_homeassistant: "core"
+    steps:
+      - name: Require static checks
+        if: needs.static_checks.result != 'success'
+        run: exit 1
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          check-latest: true
+
+      - name: Resolve Home Assistant test target
+        id: ha_target
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HA_TARGET: ${{ matrix.homeassistant }}
+        run: python scripts/resolve_ha_test_target.py "$HA_TARGET"
+
+      - name: Install test dependencies
+        id: ha_install
+        env:
+          HA_VERSION: ${{ steps.ha_target.outputs.version }}
+          HA_HELPER_COMMIT: ${{ steps.ha_target.outputs.helper_commit }}
+        run: |
+          python -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/python" -m pip install -r requirements/ci/typing.txt
+          extras=()
+          if [ -n "$HA_HELPER_COMMIT" ]; then
+            extras=(-r requirements/ci/coverage.txt)
+            helper="pytest-homeassistant @ git+https://github.com/home-assistant/core.git@${HA_HELPER_COMMIT}#subdirectory=packages/pytest-homeassistant"
+          else
+            helper="pytest-homeassistant-custom-component==${{ matrix.pytest_homeassistant }}"
+          fi
+          python -m pip install \
+            -c "https://raw.githubusercontent.com/home-assistant/core/${HA_HELPER_COMMIT:-$HA_VERSION}/homeassistant/package_constraints.txt" \
+            "${extras[@]}" \
+            "homeassistant==$HA_VERSION" \
+            "$helper"
+          python -m pip check
+
+      - name: Verify Home Assistant test version
+        id: ha_verify
+        run: |
+          python - <<'PY'
+          import os
+          import json
+          import importlib.metadata as md
+
+          expected = os.environ["EXPECTED_HOMEASSISTANT_VERSION"]
+          version = md.version("homeassistant")
+          if version != expected:
+              raise SystemExit(f"Expected Home Assistant {expected}, got {version}")
+          if commit := os.environ.get("EXPECTED_HELPER_COMMIT"):
+              helper = json.loads(md.distribution("pytest-homeassistant").read_text("direct_url.json") or "{}")
+              if helper.get("vcs_info", {}).get("commit_id") != commit:
+                  raise SystemExit("Official HA test helpers must match the pinned core commit")
+          elif md.version("pytest-homeassistant-custom-component") != os.environ["EXPECTED_LEGACY_HELPER"]:
+              raise SystemExit("Legacy HA test helper version mismatch")
+          print(f"Home Assistant test version: {version}")
+          PY
+        env:
+          EXPECTED_HOMEASSISTANT_VERSION: ${{ steps.ha_target.outputs.version }}
+          EXPECTED_HELPER_COMMIT: ${{ steps.ha_target.outputs.helper_commit }}
+          EXPECTED_LEGACY_HELPER: ${{ matrix.pytest_homeassistant }}
+
+      - name: Run typing checks
+        run: |
+          $RUNNER_TEMP/tools/bin/mypy --config-file mypy.ini --python-executable "$(command -v python)"
+          $RUNNER_TEMP/tools/bin/mypy --config-file mypy-ha.ini --python-executable "$(command -v python)"
+
+      - name: Run complete test suite
+        env:
+          PYTEST_ADDOPTS: -o asyncio_default_fixture_loop_scope=function
+        run: python -m coverage run -m pytest -q
+
+      - name: Enforce coverage floor
+        run: python -m coverage report
+
+      - name: Measure extended runtime resources
+        if: matrix.homeassistant == 'latest' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        env:
+          PYTEST_ADDOPTS: -o asyncio_default_fixture_loop_scope=function
+        run: python scripts/check_runtime_soak.py --cycles 30 --idle-seconds 1 --json-output "${{ runner.temp }}/unas-soak.json"
+
+      - name: Retain synthetic runtime evidence
+        if: always() && matrix.homeassistant == 'latest' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: synthetic-runtime-${{ github.sha }}
+          path: ${{ runner.temp }}/unas-soak.json
+          retention-days: 14
+          if-no-files-found: error

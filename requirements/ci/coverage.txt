@@ -1,0 +1,2 @@
+# Only for Core helpers. The minimum HA plugin pins its own coverage version.
+coverage==7.16.2

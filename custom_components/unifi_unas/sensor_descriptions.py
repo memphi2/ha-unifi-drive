@@ -1,0 +1,375 @@
+"""Sensor entity descriptions for the UniFi Drive integration."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
+
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntityDescription,
+    SensorStateClass,
+)
+from homeassistant.const import (
+    EntityCategory,
+    UnitOfInformation,
+    UnitOfTemperature,
+)
+from homeassistant.helpers.typing import StateType
+
+from .storage_capacity import (
+    _aggregate_available,
+    _aggregate_capacity,
+    _aggregate_usage,
+    _pool_available,
+    _pool_capacity,
+    _pool_usage,
+)
+from .storage_common import (
+    _bytes_to_gib,
+    _percentage,
+)
+from .storage_drives import (
+    _drive_bad_sectors,
+    _drive_health,
+    _drive_power_on_hours,
+    _drive_remaining_life,
+    _drive_temperature,
+    _drive_uncorrectable_sectors,
+    _pool_at_risk_drive_count,
+    _pool_average_drive_temperature,
+    _pool_drive_count,
+)
+from .storage_pools import (
+    _aggregate_status,
+    _at_risk_disk_count,
+    _average_disk_temperature,
+    _degraded_pool_count,
+    _maintenance_pool_count,
+    _pool_raid_level,
+    _pool_rebuild_progress,
+    _pool_status,
+    _pool_sync_progress,
+    _pools,
+)
+from .storage_system import (
+    _cpu_temperature,
+    _system_ip,
+    _system_status,
+    _system_uptime_hours,
+)
+from .storage_throughput import (
+    _read_throughput_mb_s,
+    _write_throughput_mb_s,
+)
+from .system_metadata import (
+    drive_version as _drive_version,
+    unifi_os_version as _unifi_os_version,
+)
+
+_PERCENTAGE_UNIT = "%"
+
+
+@dataclass(frozen=True, kw_only=True)
+class AggregateSensorDescription(SensorEntityDescription):  # type: ignore[misc]
+    """Description of an aggregate UNAS sensor."""
+
+    value_fn: Callable[[dict[str, Any]], StateType]
+
+
+@dataclass(frozen=True, kw_only=True)
+class PoolSensorDescription(SensorEntityDescription):  # type: ignore[misc]
+    """Description of a per-pool UNAS sensor."""
+
+    value_fn: Callable[[dict[str, Any]], StateType]
+    entity_category: EntityCategory | None = EntityCategory.DIAGNOSTIC
+    entity_registry_enabled_default: bool = False
+
+
+AGGREGATE_SENSOR_TYPES: tuple[AggregateSensorDescription, ...] = (
+    AggregateSensorDescription(
+        key="read_throughput",
+        translation_key="read_throughput",
+        native_unit_of_measurement="MB/s",
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=2,
+        value_fn=_read_throughput_mb_s,
+    ),
+    AggregateSensorDescription(
+        key="write_throughput",
+        translation_key="write_throughput",
+        native_unit_of_measurement="MB/s",
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=2,
+        value_fn=_write_throughput_mb_s,
+    ),
+    AggregateSensorDescription(
+        key="total_storage",
+        translation_key="total_storage",
+        device_class=SensorDeviceClass.DATA_SIZE,
+        native_unit_of_measurement=UnitOfInformation.GIBIBYTES,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=2,
+        value_fn=lambda data: _bytes_to_gib(_aggregate_capacity(data)),
+    ),
+    AggregateSensorDescription(
+        key="used_storage",
+        translation_key="used_storage",
+        device_class=SensorDeviceClass.DATA_SIZE,
+        native_unit_of_measurement=UnitOfInformation.GIBIBYTES,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=2,
+        value_fn=lambda data: _bytes_to_gib(_aggregate_usage(data)),
+    ),
+    AggregateSensorDescription(
+        key="available_storage",
+        translation_key="available_storage",
+        device_class=SensorDeviceClass.DATA_SIZE,
+        native_unit_of_measurement=UnitOfInformation.GIBIBYTES,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=2,
+        value_fn=lambda data: _bytes_to_gib(_aggregate_available(data)),
+    ),
+    AggregateSensorDescription(
+        key="usage_percent",
+        translation_key="usage_percent",
+        native_unit_of_measurement=_PERCENTAGE_UNIT,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        value_fn=lambda data: _percentage(_aggregate_usage(data), _aggregate_capacity(data)),
+    ),
+    AggregateSensorDescription(
+        key="pool_count",
+        translation_key="pool_count",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: len(_pools(data)),
+    ),
+    AggregateSensorDescription(
+        key="overall_status",
+        translation_key="overall_status",
+        value_fn=_aggregate_status,
+    ),
+    AggregateSensorDescription(
+        key="degraded_pool_count",
+        translation_key="degraded_pool_count",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_degraded_pool_count,
+    ),
+    AggregateSensorDescription(
+        key="maintenance_pool_count",
+        translation_key="maintenance_pool_count",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_maintenance_pool_count,
+    ),
+    AggregateSensorDescription(
+        key="at_risk_disk_count",
+        translation_key="at_risk_disk_count",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_at_risk_disk_count,
+    ),
+    AggregateSensorDescription(
+        key="average_disk_temperature",
+        translation_key="average_disk_temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        value_fn=_average_disk_temperature,
+    ),
+    AggregateSensorDescription(
+        key="system_ip",
+        translation_key="system_ip",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=_system_ip,
+    ),
+    AggregateSensorDescription(
+        key="system_uptime",
+        translation_key="system_uptime",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        native_unit_of_measurement="h",
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        value_fn=_system_uptime_hours,
+    ),
+    AggregateSensorDescription(
+        key="unifi_os_version",
+        translation_key="unifi_os_version",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=_unifi_os_version,
+    ),
+    AggregateSensorDescription(
+        key="drive_version",
+        translation_key="drive_version",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=_drive_version,
+    ),
+    AggregateSensorDescription(
+        key="cpu_temperature",
+        translation_key="cpu_temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        value_fn=_cpu_temperature,
+    ),
+    AggregateSensorDescription(
+        key="system_status",
+        translation_key="system_status",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=_system_status,
+    ),
+)
+
+POOL_SENSOR_TYPES: tuple[PoolSensorDescription, ...] = (
+    PoolSensorDescription(
+        key="pool_status",
+        translation_key="pool_status",
+        value_fn=_pool_status,
+    ),
+    PoolSensorDescription(
+        key="pool_capacity",
+        translation_key="pool_capacity",
+        device_class=SensorDeviceClass.DATA_SIZE,
+        native_unit_of_measurement=UnitOfInformation.GIBIBYTES,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=2,
+        entity_registry_enabled_default=False,
+        value_fn=lambda pool: _bytes_to_gib(_pool_capacity(pool)),
+    ),
+    PoolSensorDescription(
+        key="pool_used",
+        translation_key="pool_used",
+        device_class=SensorDeviceClass.DATA_SIZE,
+        native_unit_of_measurement=UnitOfInformation.GIBIBYTES,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=2,
+        entity_registry_enabled_default=False,
+        value_fn=lambda pool: _bytes_to_gib(_pool_usage(pool)),
+    ),
+    PoolSensorDescription(
+        key="pool_available",
+        translation_key="pool_available",
+        device_class=SensorDeviceClass.DATA_SIZE,
+        native_unit_of_measurement=UnitOfInformation.GIBIBYTES,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=2,
+        entity_registry_enabled_default=False,
+        value_fn=lambda pool: _bytes_to_gib(_pool_available(pool)),
+    ),
+    PoolSensorDescription(
+        key="pool_usage_percent",
+        translation_key="pool_usage_percent",
+        native_unit_of_measurement=_PERCENTAGE_UNIT,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        entity_registry_enabled_default=False,
+        value_fn=lambda pool: _percentage(_pool_usage(pool), _pool_capacity(pool)),
+    ),
+    PoolSensorDescription(
+        key="pool_raid_level",
+        translation_key="pool_raid_level",
+        value_fn=_pool_raid_level,
+    ),
+    PoolSensorDescription(
+        key="pool_drive_count",
+        translation_key="pool_drive_count",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_pool_drive_count,
+    ),
+    PoolSensorDescription(
+        key="pool_rebuild_progress",
+        translation_key="pool_rebuild_progress",
+        native_unit_of_measurement=_PERCENTAGE_UNIT,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        entity_registry_enabled_default=False,
+        value_fn=_pool_rebuild_progress,
+    ),
+    PoolSensorDescription(
+        key="pool_sync_progress",
+        translation_key="pool_sync_progress",
+        native_unit_of_measurement=_PERCENTAGE_UNIT,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        entity_registry_enabled_default=False,
+        value_fn=_pool_sync_progress,
+    ),
+    PoolSensorDescription(
+        key="pool_at_risk_drive_count",
+        translation_key="pool_at_risk_drive_count",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_pool_at_risk_drive_count,
+    ),
+    PoolSensorDescription(
+        key="pool_average_drive_temperature",
+        translation_key="pool_average_drive_temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        entity_registry_enabled_default=False,
+        value_fn=_pool_average_drive_temperature,
+    ),
+)
+
+
+@dataclass(frozen=True, kw_only=True)
+class DriveSensorDescription(SensorEntityDescription):  # type: ignore[misc]
+    """Description of a per-drive UNAS sensor."""
+
+    value_fn: Callable[[dict[str, Any]], StateType]
+    entity_category: EntityCategory | None = EntityCategory.DIAGNOSTIC
+    entity_registry_enabled_default: bool = False
+    requires_value: bool = False
+
+
+DRIVE_SENSOR_TYPES: tuple[DriveSensorDescription, ...] = (
+    DriveSensorDescription(
+        key="drive_remaining_life",
+        translation_key="drive_remaining_life",
+        native_unit_of_measurement=_PERCENTAGE_UNIT,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        requires_value=True,
+        value_fn=_drive_remaining_life,
+    ),
+    DriveSensorDescription(
+        key="drive_bad_sectors",
+        translation_key="drive_bad_sectors",
+        state_class=SensorStateClass.MEASUREMENT,
+        requires_value=True,
+        value_fn=_drive_bad_sectors,
+    ),
+    DriveSensorDescription(
+        key="drive_uncorrectable_sectors",
+        translation_key="drive_uncorrectable_sectors",
+        state_class=SensorStateClass.MEASUREMENT,
+        requires_value=True,
+        value_fn=_drive_uncorrectable_sectors,
+    ),
+    DriveSensorDescription(
+        key="drive_status",
+        translation_key="drive_status",
+        value_fn=_drive_health,
+    ),
+    DriveSensorDescription(
+        key="drive_temperature",
+        translation_key="drive_temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        value_fn=_drive_temperature,
+    ),
+    DriveSensorDescription(
+        key="drive_power_on_hours",
+        translation_key="drive_power_on_hours",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_drive_power_on_hours,
+    ),
+)

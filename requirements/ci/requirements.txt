@@ -1,0 +1,4 @@
+# Direct CI tools only; no generated freeze, HA constraints or test-helper pins.
+bandit==1.9.4
+PyYAML==6.0.5
+ruff==0.17.4

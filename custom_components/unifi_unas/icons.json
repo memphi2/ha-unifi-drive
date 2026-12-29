@@ -1,0 +1,149 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "device_online": {
+        "default": "mdi:lan-connect"
+      },
+      "maintenance_active": {
+        "default": "mdi:wrench"
+      },
+      "pool_maintenance_active": {
+        "default": "mdi:wrench"
+      },
+      "pool_problem": {
+        "default": "mdi:alert-circle"
+      },
+      "storage_problem": {
+        "default": "mdi:alert-circle"
+      }
+    },
+    "button": {
+      "backup_task": {
+        "default": "mdi:cloud-upload"
+      },
+      "restart": {
+        "default": "mdi:restart"
+      },
+      "shutdown": {
+        "default": "mdi:power"
+      },
+      "snapshot_create": {
+        "default": "mdi:camera"
+      },
+      "wake_on_lan": {
+        "default": "mdi:lan-connect"
+      }
+    },
+    "number": {
+      "snapshot_limit": {
+        "default": "mdi:counter"
+      },
+      "snapshot_month_day": {
+        "default": "mdi:calendar-month"
+      }
+    },
+    "select": {
+      "fan_mode": {
+        "default": "mdi:fan-auto"
+      },
+      "snapshot_schedule": {
+        "default": "mdi:calendar-clock"
+      },
+      "snapshot_weekday": {
+        "default": "mdi:calendar-week"
+      }
+    },
+    "sensor": {
+      "at_risk_disk_count": {
+        "default": "mdi:alert"
+      },
+      "degraded_pool_count": {
+        "default": "mdi:alert"
+      },
+      "drive_power_on_hours": {
+        "default": "mdi:clock-outline"
+      },
+      "drive_remaining_life": {
+        "default": "mdi:heart-pulse"
+      },
+      "drive_bad_sectors": {
+        "default": "mdi:harddisk"
+      },
+      "drive_uncorrectable_sectors": {
+        "default": "mdi:harddisk"
+      },
+      "drive_status": {
+        "default": "mdi:check-circle"
+      },
+      "drive_version": {
+        "default": "mdi:application-cog"
+      },
+      "maintenance_pool_count": {
+        "default": "mdi:wrench"
+      },
+      "overall_status": {
+        "default": "mdi:shield-check"
+      },
+      "pool_at_risk_drive_count": {
+        "default": "mdi:alert"
+      },
+      "pool_count": {
+        "default": "mdi:database"
+      },
+      "pool_drive_count": {
+        "default": "mdi:harddisk"
+      },
+      "pool_raid_level": {
+        "default": "mdi:harddisk"
+      },
+      "pool_rebuild_progress": {
+        "default": "mdi:wrench"
+      },
+      "pool_status": {
+        "default": "mdi:shield-check"
+      },
+      "pool_sync_progress": {
+        "default": "mdi:sync"
+      },
+      "read_throughput": {
+        "default": "mdi:download"
+      },
+      "snapshot_inventory": {
+        "default": "mdi:camera-burst"
+      },
+      "system_ip": {
+        "default": "mdi:ethernet"
+      },
+      "system_status": {
+        "default": "mdi:check-network"
+      },
+      "system_uptime": {
+        "default": "mdi:timer-outline"
+      },
+      "unifi_os_version": {
+        "default": "mdi:console"
+      },
+      "write_throughput": {
+        "default": "mdi:upload"
+      }
+    },
+    "switch": {
+      "snapshot_enabled": {
+        "default": "mdi:camera-switch"
+      }
+    },
+    "time": {
+      "snapshot_schedule_time": {
+        "default": "mdi:clock-outline"
+      }
+    },
+    "update": {
+      "drive": {
+        "default": "mdi:application-cog"
+      },
+      "unifi_os": {
+        "default": "mdi:console"
+      }
+    }
+  }
+}

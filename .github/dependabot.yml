@@ -1,0 +1,24 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "quarterly"
+      time: "05:00"
+      timezone: "Europe/Berlin"
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: "deps"
+
+  - package-ecosystem: "pip"
+    directory: "/requirements/ci"
+    schedule:
+      interval: "quarterly"
+      time: "05:00"
+      timezone: "Europe/Berlin"
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: "deps"
+
+# Routine updates are manual. The zero limit does not affect security updates.
+# HA and its matching test helper stay in the CI matrix, not the tool manifest.

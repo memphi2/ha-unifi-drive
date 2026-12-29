@@ -1,0 +1,573 @@
+{
+  "title": "UniFi Drive / UNAS",
+  "issues": {
+    "snapshot_read_permission": {
+      "title": "UniFi-Drive-Snapshot-Ziele k\u00f6nnen nicht gelesen werden",
+      "description": "Snapshot-Steuerung ist f\u00fcr `{entry_title}` aktiviert, aber das konfigurierte Konto oder der API-Key kann die Drive-Snapshot-Einstellungen nicht lesen.\n\nUniFi-Antwort: `{error}`\n\nGib dem Konto Drive-Snapshot-Rechte, aktualisiere die Zugangsdaten der Integration oder deaktiviere die Snapshot-Steuerung."
+    },
+    "snapshot_read_unavailable": {
+      "title": "UniFi-Drive-Snapshot-Ziele sind nicht verf\u00fcgbar",
+      "description": "Snapshot-Steuerung ist f\u00fcr `{entry_title}` aktiviert, aber der lokale Drive-Endpunkt f\u00fcr Snapshot-Einstellungen ist nicht verf\u00fcgbar oder hat eine nicht unterst\u00fctzte Antwort geliefert.\n\nDas kann bei dieser Firmware oder diesem Konto normal sein. Die Speicher\u00fcberwachung ist nicht betroffen.\n\nUniFi-Antwort: `{error}`\n\nAktualisiere UniFi Drive, pr\u00fcfe, ob dieses System Snapshots unterst\u00fctzt, oder deaktiviere die Snapshot-Steuerung."
+    },
+    "snapshot_create_permission": {
+      "title": "UniFi-Drive-Snapshots k\u00f6nnen nicht erstellt werden",
+      "description": "Home Assistant konnte f\u00fcr `{target_name}` auf `{entry_title}` keinen Snapshot erstellen, weil dem konfigurierten Konto oder API-Key Rechte fehlen.\n\nUniFi-Antwort: `{error}`\n\nGib dem Konto Rechte zum Erstellen von Drive-Snapshots oder aktualisiere die Zugangsdaten der Integration."
+    },
+    "snapshot_create_unavailable": {
+      "title": "UniFi-Drive-Snapshot-Erstellung ist nicht verf\u00fcgbar",
+      "description": "Home Assistant konnte f\u00fcr `{target_name}` auf `{entry_title}` keinen Snapshot erstellen, weil der lokale Drive-Endpunkt f\u00fcr `{target_type}`-Ziele nicht verf\u00fcgbar oder nicht unterst\u00fctzt ist.\n\nDas kann bei dieser Firmware oder diesem Konto normal sein. Die Speicher\u00fcberwachung ist nicht betroffen.\n\nUniFi-Antwort: `{error}`\n\nAktualisiere UniFi Drive, pr\u00fcfe, ob dieser Zieltyp manuelle Snapshots unterst\u00fctzt, oder vermeide Automationen, die f\u00fcr dieses Ziel Snapshots erstellen."
+    },
+    "snapshot_settings_permission": {
+      "title": "UniFi-Drive-Snapshot-Einstellungen k\u00f6nnen nicht ge\u00e4ndert werden",
+      "description": "Home Assistant konnte die Snapshot-Einstellungen f\u00fcr `{target_name}` auf `{entry_title}` nicht \u00e4ndern, weil dem konfigurierten Konto oder API-Key Rechte fehlen.\n\nUniFi-Antwort: `{error}`\n\nGib dem Konto Rechte f\u00fcr Drive-Snapshot-Einstellungen oder aktualisiere die Zugangsdaten der Integration."
+    },
+    "snapshot_settings_unavailable": {
+      "title": "UniFi-Drive-Snapshot-Einstellungen sind nicht verf\u00fcgbar",
+      "description": "Home Assistant konnte die Snapshot-Einstellungen f\u00fcr `{target_name}` auf `{entry_title}` nicht \u00e4ndern, weil der lokale Drive-Endpunkt f\u00fcr `{target_type}`-Ziele nicht verf\u00fcgbar oder nicht unterst\u00fctzt ist.\n\nDas kann bei dieser Firmware oder diesem Konto normal sein. Die Speicher\u00fcberwachung ist nicht betroffen.\n\nUniFi-Antwort: `{error}`\n\nAktualisiere UniFi Drive, pr\u00fcfe, ob dieser Zieltyp Snapshot-Einstellungen unterst\u00fctzt, oder vermeide Automationen, die f\u00fcr dieses Ziel Snapshot-Einstellungen \u00e4ndern."
+    },
+    "snapshot_target_missing": {
+      "title": "UniFi-Drive-Snapshot-Ziel fehlt",
+      "description": "Home Assistant hat weiterhin Snapshot-Steuerungen f\u00fcr `{target_name}` auf `{entry_title}`, aber UniFi Drive hat dieses `{target_type}`-Ziel seit {missing_count} aufeinanderfolgenden Aktualisierungen nicht mehr gemeldet.\n\nDie Entit\u00e4ten bleiben nicht verf\u00fcgbar, statt automatisch gel\u00f6scht zu werden. Das kann bei dieser Firmware oder diesem Konto normal sein. Die Speicher\u00fcberwachung ist nicht betroffen.\n\nPr\u00fcfe die Drive-Snapshot-Ziele und Kontorechte. Wenn das Ziel zur\u00fcckkehrt, wird diese Reparatur automatisch gel\u00f6scht."
+    }
+  },
+  "exceptions": {
+    "snapshot_limit_whole_number": {
+      "message": "Das Snapshot-Limit muss eine ganze Zahl sein."
+    },
+    "snapshot_limit_range": {
+      "message": "Das Snapshot-Limit muss zwischen {min} und {max} liegen."
+    },
+    "snapshot_schedule_option": {
+      "message": "Der Snapshot-Zeitplan muss einer dieser Werte sein: {options}."
+    },
+    "snapshot_schedule_time": {
+      "message": "Ung\u00fcltige Snapshot-Zeit: {error}."
+    },
+    "snapshot_weekday": {
+      "message": "Der Snapshot-Wochentag muss Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday oder ein Wert von 0 bis 6 sein."
+    },
+    "snapshot_monthday_whole_number": {
+      "message": "Der Snapshot-Monatstag muss eine ganze Zahl sein."
+    },
+    "snapshot_monthday_range": {
+      "message": "Der Snapshot-Monatstag muss zwischen 1 und 31 liegen."
+    },
+    "wake_on_lan_disabled": {
+      "message": "Wake-on-LAN ist f\u00fcr diesen UniFi-Drive-Eintrag deaktiviert."
+    },
+    "wake_on_lan_mac_missing": {
+      "message": "Die Wake-on-LAN-MAC-Adresse fehlt f\u00fcr diesen UniFi-Drive-Eintrag."
+    },
+    "wake_on_lan_send_failed": {
+      "message": "Wake-on-LAN-Paket konnte nicht an UniFi Drive gesendet werden: {error}."
+    },
+    "config_entry_not_found": {
+      "message": "Konfigurationseintrag {entry_id} wurde f\u00fcr UniFi Drive nicht gefunden."
+    },
+    "config_entry_not_loaded": {
+      "message": "Konfigurationseintrag {entry_id} f\u00fcr UniFi Drive ist nicht geladen."
+    },
+    "no_loaded_entries": {
+      "message": "Es sind keine geladenen UniFi-Drive-Konfigurationseintr\u00e4ge verf\u00fcgbar."
+    },
+    "multiple_loaded_entries": {
+      "message": "Mehrere UniFi-Drive-Eintr\u00e4ge sind geladen. Gib entry_id an, um einen Eintrag auszuw\u00e4hlen."
+    },
+    "device_offline": {
+      "message": "{action} ist nicht m\u00f6glich, solange UniFi Drive offline ist."
+    },
+    "system_action_permission": {
+      "message": "Das konfigurierte UniFi-Konto oder der API-Key darf diese Systemaktion nicht ausf\u00fchren."
+    },
+    "system_action_failed": {
+      "message": "{action} f\u00fcr UniFi Drive fehlgeschlagen: {error}."
+    },
+    "fan_mode_permission": {
+      "message": "Das konfigurierte UniFi-Konto oder der API-Key darf den nativen UniFi-Drive-L\u00fcftermodus nicht \u00e4ndern."
+    },
+    "fan_mode_unsupported": {
+      "message": "Der native UniFi-Drive-L\u00fcftermodus konnte mit den derzeit bekannten lokalen Drive-Endpunkten nicht ge\u00e4ndert werden: {error}."
+    },
+    "fan_mode_failed": {
+      "message": "Der native UniFi-Drive-L\u00fcftermodus konnte nicht ge\u00e4ndert werden: {error}."
+    },
+    "snapshot_targets_permission": {
+      "message": "Das konfigurierte UniFi-Konto oder der API-Key kann Snapshot-Ziele nicht lesen."
+    },
+    "snapshot_targets_read_failed": {
+      "message": "UniFi-Drive-Snapshot-Ziele konnten nicht gelesen werden: {error}."
+    },
+    "snapshot_targets_empty": {
+      "message": "F\u00fcr diesen UniFi-Drive-Eintrag sind keine Snapshot-Ziele verf\u00fcgbar."
+    },
+    "snapshot_targets_ambiguous": {
+      "message": "Mehrere Snapshot-Ziele sind verf\u00fcgbar. Gib target_key, target_id, target_name oder target_type an, um eines auszuw\u00e4hlen."
+    },
+    "snapshot_target_no_match": {
+      "message": "Kein Snapshot-Ziel passt zu den angegebenen Zielfeldern."
+    },
+    "snapshot_target_multiple_matches": {
+      "message": "Mehrere Snapshot-Ziele passen zu den angegebenen Zielfeldern. Erg\u00e4nze target_key oder target_id, um eines auszuw\u00e4hlen."
+    },
+    "snapshot_target_type": {
+      "message": "Snapshot target_type muss shared oder mydrive sein."
+    },
+    "snapshot_action_permission": {
+      "message": "Das konfigurierte UniFi-Konto oder der API-Key kann {permission_action} nicht ausf\u00fchren."
+    },
+    "snapshot_action_unsupported": {
+      "message": "{action} f\u00fcr Snapshot-Ziel {target_name} ist mit den derzeit bekannten lokalen Drive-Endpunkten nicht m\u00f6glich: {error}."
+    },
+    "snapshot_action_failed": {
+      "message": "{action} f\u00fcr Snapshot-Ziel {target_name} fehlgeschlagen: {error}."
+    },
+    "backup_task_offline": {
+      "message": "Backup-Aufgabe kann nicht gestartet werden, solange UniFi Drive offline ist."
+    },
+    "backup_task_permission": {
+      "message": "Das konfigurierte UniFi-Konto oder der API-Key darf diese Backup-Aufgabe nicht starten."
+    },
+    "backup_task_failed": {
+      "message": "Backup-Aufgabe konnte nicht gestartet werden: {error}."
+    },
+    "snapshot_not_enabled": {
+      "message": "Snapshot-Schutz ist f\u00fcr {target_name} in UniFi Drive nicht aktiviert."
+    },
+    "snapshot_target_missing": {
+      "message": "Snapshot-Ziel {target_name} wird von UniFi Drive nicht mehr gemeldet."
+    },
+    "snapshot_settings_unsupported": {
+      "message": "Snapshot-Einstellungen f\u00fcr {target_name} konnten mit den derzeit bekannten lokalen Drive-Endpunkten nicht ge\u00e4ndert werden: {error}."
+    },
+    "snapshot_settings_failed": {
+      "message": "Snapshot-Einstellungen f\u00fcr {target_name} konnten nicht ge\u00e4ndert werden: {error}."
+    },
+    "fan_mode_unsupported_option": {
+      "message": "Nicht unterst\u00fctzter UniFi-Drive-L\u00fcftermodus {option}. G\u00fcltige Optionen: {options}."
+    },
+    "update_version_not_supported": {
+      "message": "Das Installieren einer bestimmten {update}-Version wird nicht unterst\u00fctzt."
+    },
+    "update_install_failed": {
+      "message": "Update konnte nicht installiert werden: {error}."
+    }
+  },
+  "config": {
+    "step": {
+      "user": {
+        "title": "UniFi Drive / UNAS einrichten",
+        "description": "Verbindet Home Assistant mit der lokalen UniFi-Drive-API. W\u00e4hle ein gefundenes Ger\u00e4t oder gib den Host manuell ein. Verwende Benutzername/Passwort oder einen API-Key. Wenn beides gesetzt ist, werden Benutzername/Passwort verwendet.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "ssl": "HTTPS verwenden",
+          "verify_ssl": "SSL-Zertifikat pr\u00fcfen",
+          "username": "Benutzername",
+          "password": "Passwort",
+          "api_key": "API-Key",
+          "scan_interval": "Abfrageintervall in Sekunden",
+          "fan_control_enabled": "L\u00fcftermodus-Auswahl aktivieren",
+          "snapshot_buttons_enabled": "Snapshot-Steuerung aktivieren",
+          "discovery_debug": "Discovery-Debug-Logging aktivieren",
+          "wol_enabled": "Wake-on-LAN-Button aktivieren",
+          "wol_broadcast_address": "Wake-on-LAN-Broadcast-Adresse",
+          "wol_port": "Wake-on-LAN-UDP-Port",
+          "wol_mac_address": "Wake-on-LAN-MAC-Adresse"
+        },
+        "data_description": {
+          "host": "IP-Adresse, DNS-Name, Host:Port oder HTTPS-URL des lokalen UniFi Drive / UNAS Ger\u00e4ts.",
+          "port": "Lokaler API-Port. HTTPS-Ger\u00e4te verwenden normalerweise 443.",
+          "ssl": "HTTPS f\u00fcr die lokale UniFi-API-Verbindung verwenden.",
+          "verify_ssl": "Ger\u00e4tezertifikat pr\u00fcfen. Bei selbstsignierten lokalen Zertifikaten deaktivieren.",
+          "username": "Lokaler UniFi-OS-Benutzername f\u00fcr Session-Authentifizierung.",
+          "password": "Passwort f\u00fcr den lokalen UniFi-OS-Benutzer. Bei Neukonfiguration leer lassen, um das gespeicherte Passwort zu behalten.",
+          "api_key": "Optionaler UniFi-API-Key. Wird nur verwendet, wenn Benutzername oder Passwort leer sind.",
+          "scan_interval": "Abfrageintervall f\u00fcr lokale API-Lesezugriffe. Erlaubt sind 30 bis 3600 Sekunden.",
+          "fan_control_enabled": "Erstellt die L\u00fcftermodus-Auswahl, wenn das Ger\u00e4t Fan-Control-Endpunkte anbietet.",
+          "snapshot_buttons_enabled": "Erstellt Snapshot-Steuerungen nach dem Lesen der Drive-Snapshot-Ziele. Standardm\u00e4\u00dfig deaktiviert, weil optionale lokale Drive-Endpunkte genutzt werden.",
+          "discovery_debug": "Erg\u00e4nzt Debug-Informationen f\u00fcr Discovery-Identity-Matching und zeigt den Status in Diagnostics.",
+          "wol_enabled": "Erstellt einen Wake-on-LAN-Startbutton, wenn eine MAC-Adresse konfiguriert ist.",
+          "wol_broadcast_address": "IPv4-Broadcast-Adresse f\u00fcr das Zielnetz. Falls unsicher, 255.255.255.255 verwenden.",
+          "wol_port": "UDP-Port f\u00fcr das Wake-on-LAN-Magic-Paket. Die meisten Ger\u00e4te verwenden 9.",
+          "wol_mac_address": "MAC-Adresse f\u00fcr Wake-on-LAN und vertra\u00fcnswuerdiges Discovery-Identity-Matching."
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Gefundenes UniFi Drive / UNAS einrichten",
+        "description": "Home Assistant hat `{name}` gefunden. Best\u00e4tige die lokale API-Verbindung und gib Benutzername/Passwort oder einen API-Key ein. Optionale Funktionen werden im n\u00e4chsten Schritt ausgew\u00e4hlt.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "ssl": "HTTPS verwenden",
+          "verify_ssl": "SSL-Zertifikat pr\u00fcfen",
+          "username": "Benutzername",
+          "password": "Passwort",
+          "api_key": "API-Key"
+        },
+        "data_description": {
+          "host": "IP-Adresse, DNS-Name, Host:Port oder HTTPS-URL des lokalen UniFi Drive / UNAS Ger\u00e4ts.",
+          "port": "Lokaler API-Port. HTTPS-Ger\u00e4te verwenden normalerweise 443.",
+          "ssl": "HTTPS f\u00fcr die lokale UniFi-API-Verbindung verwenden.",
+          "verify_ssl": "Ger\u00e4tezertifikat pr\u00fcfen. Bei selbstsignierten lokalen Zertifikaten deaktivieren.",
+          "username": "Lokaler UniFi-OS-Benutzername f\u00fcr Session-Authentifizierung.",
+          "password": "Passwort f\u00fcr den lokalen UniFi-OS-Benutzer. Bei Neukonfiguration leer lassen, um das gespeicherte Passwort zu behalten.",
+          "api_key": "Optionaler UniFi-API-Key. Wird nur verwendet, wenn Benutzername oder Passwort leer sind."
+        }
+      },
+      "discovery_select": {
+        "title": "UniFi Drive / UNAS ausw\u00e4hlen",
+        "description": "Home Assistant hat ein oder mehrere UniFi Drive / UNAS Kandidaten im lokalen Netzwerk gefunden. W\u00e4hle ein Ger\u00e4t, um die Verbindungsmaske vorauszuf\u00fcllen, oder gib den Host manuell ein.",
+        "data": {
+          "discovered_device": "Gefundenes Ger\u00e4t"
+        },
+        "data_description": {
+          "discovered_device": "W\u00e4hle einen gefundenen lokalen Kandidaten oder manuelle Eingabe, wenn das richtige Ger\u00e4t nicht aufgef\u00fchrt ist."
+        }
+      },
+      "features": {
+        "title": "Optionale UniFi-Drive-Funktionen",
+        "description": "W\u00e4hle Abfrageintervall und optionale Steuerungen. Neustart und Herunterfahren ben\u00f6tigen Konsolen-Power-Rechte. Snapshot-Steuerung ben\u00f6tigt Drive-Snapshot-Rechte. Wake-on-LAN ben\u00f6tigt die MAC-Adresse des Ger\u00e4ts.",
+        "data": {
+          "scan_interval": "Abfrageintervall in Sekunden",
+          "fan_control_enabled": "L\u00fcftermodus-Auswahl aktivieren",
+          "snapshot_buttons_enabled": "Snapshot-Steuerung aktivieren",
+          "discovery_debug": "Discovery-Debug-Logging aktivieren",
+          "wol_enabled": "Wake-on-LAN-Button aktivieren",
+          "wol_broadcast_address": "Wake-on-LAN-Broadcast-Adresse",
+          "wol_port": "Wake-on-LAN-UDP-Port",
+          "wol_mac_address": "Wake-on-LAN-MAC-Adresse"
+        },
+        "data_description": {
+          "scan_interval": "Abfrageintervall f\u00fcr lokale API-Lesezugriffe. Erlaubt sind 30 bis 3600 Sekunden.",
+          "fan_control_enabled": "Erstellt die L\u00fcftermodus-Auswahl, wenn das Ger\u00e4t Fan-Control-Endpunkte anbietet.",
+          "snapshot_buttons_enabled": "Erstellt Snapshot-Steuerungen nach dem Lesen der Drive-Snapshot-Ziele. Standardm\u00e4\u00dfig deaktiviert, weil optionale lokale Drive-Endpunkte genutzt werden.",
+          "discovery_debug": "Erg\u00e4nzt Debug-Informationen f\u00fcr Discovery-Identity-Matching und zeigt den Status in Diagnostics.",
+          "wol_enabled": "Erstellt einen Wake-on-LAN-Startbutton, wenn eine MAC-Adresse konfiguriert ist.",
+          "wol_broadcast_address": "IPv4-Broadcast-Adresse f\u00fcr das Zielnetz. Falls unsicher, 255.255.255.255 verwenden.",
+          "wol_port": "UDP-Port f\u00fcr das Wake-on-LAN-Magic-Paket. Die meisten Ger\u00e4te verwenden 9.",
+          "wol_mac_address": "MAC-Adresse f\u00fcr Wake-on-LAN und vertra\u00fcnswuerdiges Discovery-Identity-Matching."
+        }
+      },
+      "reauth_confirm": {
+        "title": "UniFi Drive / UNAS neu authentifizieren",
+        "description": "Aktualisiere Zugangsdaten oder API-Key f\u00fcr dieses UniFi-Drive-Ger\u00e4t. Wenn beides gesetzt ist, werden Benutzername/Passwort verwendet.",
+        "data": {
+          "username": "Benutzername",
+          "password": "Passwort",
+          "api_key": "API-Key"
+        },
+        "data_description": {
+          "username": "Lokaler UniFi-OS-Benutzername f\u00fcr Session-Authentifizierung.",
+          "password": "Passwort f\u00fcr den lokalen UniFi-OS-Benutzer. Bei Neukonfiguration leer lassen, um das gespeicherte Passwort zu behalten.",
+          "api_key": "Optionaler UniFi-API-Key. Wird nur verwendet, wenn Benutzername oder Passwort leer sind."
+        }
+      },
+      "reconfigure": {
+        "title": "UniFi Drive / UNAS neu konfigurieren",
+        "description": "W\u00e4hle, ob du die lokale API-Verbindung oder optionale Integrationsfunktionen aktualisieren m\u00f6chtest.",
+        "menu_options": {
+          "reconfigure_connection": "Verbindung und Authentifizierung",
+          "reconfigure_features": "Abfrage und optionale Funktionen"
+        }
+      },
+      "reconfigure_connection": {
+        "title": "UniFi-Drive-Verbindung neu konfigurieren",
+        "description": "Aktualisiere die lokale API-Verbindung. Lass das Passwort leer, um das gespeicherte Passwort beizubehalten. Wenn beide Auth-Methoden gesetzt sind, werden Benutzername/Passwort verwendet.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "ssl": "HTTPS verwenden",
+          "verify_ssl": "SSL-Zertifikat pr\u00fcfen",
+          "username": "Benutzername",
+          "password": "Passwort",
+          "api_key": "API-Key"
+        },
+        "data_description": {
+          "host": "IP-Adresse, DNS-Name, Host:Port oder HTTPS-URL des lokalen UniFi Drive / UNAS Ger\u00e4ts.",
+          "port": "Lokaler API-Port. HTTPS-Ger\u00e4te verwenden normalerweise 443.",
+          "ssl": "HTTPS f\u00fcr die lokale UniFi-API-Verbindung verwenden.",
+          "verify_ssl": "Ger\u00e4tezertifikat pr\u00fcfen. Bei selbstsignierten lokalen Zertifikaten deaktivieren.",
+          "username": "Lokaler UniFi-OS-Benutzername f\u00fcr Session-Authentifizierung.",
+          "password": "Passwort f\u00fcr den lokalen UniFi-OS-Benutzer. Bei Neukonfiguration leer lassen, um das gespeicherte Passwort zu behalten.",
+          "api_key": "Optionaler UniFi-API-Key. Wird nur verwendet, wenn Benutzername oder Passwort leer sind."
+        }
+      },
+      "reconfigure_features": {
+        "title": "UniFi-Drive-Funktionen neu konfigurieren",
+        "description": "Aktualisiere Abfrageintervall, L\u00fcftersteuerung, Snapshots und Wake-on-LAN. Neustart und Herunterfahren ben\u00f6tigen Konsolen-Power-Rechte. Snapshot-Steuerung ben\u00f6tigt Drive-Snapshot-Rechte.",
+        "data": {
+          "scan_interval": "Abfrageintervall in Sekunden",
+          "fan_control_enabled": "L\u00fcftermodus-Auswahl aktivieren",
+          "snapshot_buttons_enabled": "Snapshot-Steuerung aktivieren",
+          "discovery_debug": "Discovery-Debug-Logging aktivieren",
+          "wol_enabled": "Wake-on-LAN-Button aktivieren",
+          "wol_broadcast_address": "Wake-on-LAN-Broadcast-Adresse",
+          "wol_port": "Wake-on-LAN-UDP-Port",
+          "wol_mac_address": "Wake-on-LAN-MAC-Adresse"
+        },
+        "data_description": {
+          "scan_interval": "Abfrageintervall f\u00fcr lokale API-Lesezugriffe. Erlaubt sind 30 bis 3600 Sekunden.",
+          "fan_control_enabled": "Erstellt die L\u00fcftermodus-Auswahl, wenn das Ger\u00e4t Fan-Control-Endpunkte anbietet.",
+          "snapshot_buttons_enabled": "Erstellt Snapshot-Steuerungen nach dem Lesen der Drive-Snapshot-Ziele. Standardm\u00e4\u00dfig deaktiviert, weil optionale lokale Drive-Endpunkte genutzt werden.",
+          "discovery_debug": "Erg\u00e4nzt Debug-Informationen f\u00fcr Discovery-Identity-Matching und zeigt den Status in Diagnostics.",
+          "wol_enabled": "Erstellt einen Wake-on-LAN-Startbutton, wenn eine MAC-Adresse konfiguriert ist.",
+          "wol_broadcast_address": "IPv4-Broadcast-Adresse f\u00fcr das Zielnetz. Falls unsicher, 255.255.255.255 verwenden.",
+          "wol_port": "UDP-Port f\u00fcr das Wake-on-LAN-Magic-Paket. Die meisten Ger\u00e4te verwenden 9.",
+          "wol_mac_address": "MAC-Adresse f\u00fcr Wake-on-LAN und vertra\u00fcnswuerdiges Discovery-Identity-Matching."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Das UniFi-Drive-Ger\u00e4t konnte nicht erreicht werden.",
+      "invalid_auth": "Zugangsdaten oder API-Key sind ung\u00fcltig.",
+      "credentials_or_api_key_required": "Bitte Benutzername/Passwort oder API-Key angeben.",
+      "invalid_host": "Ung\u00fcltiger Host oder IP-Adresse.",
+      "unsupported_response": "Das UniFi-Drive-Ger\u00e4t hat eine unerwartete Storage-Antwort geliefert.",
+      "invalid_scan_interval": "Das Abfrageintervall muss zwischen 30 und 3600 Sekunden liegen.",
+      "unknown": "Unerwarteter Fehler.",
+      "mac_required": "Bei aktiviertem Wake-on-LAN ist eine MAC-Adresse erforderlich.",
+      "invalid_mac_address": "Ung\u00fcltige Wake-on-LAN-MAC-Adresse.",
+      "invalid_broadcast_address": "Ung\u00fcltige Wake-on-LAN-Broadcast-Adresse. Verwende die Broadcast-Adresse des Subnetzes oder 255.255.255.255.",
+      "wrong_device": "Die angegebenen Einstellungen zeigen auf einen anderen UniFi-Drive-Eintrag.",
+      "offline_without_wol": "Das UniFi-Drive-Ger\u00e4t ist derzeit offline. Aktiviere Wake-on-LAN mit einer MAC-Adresse oder warte, bis das Ger\u00e4t online ist, bevor du Feature-\u00c4nderungen speicherst.",
+      "invalid_discovery_selection": "Das ausgew\u00e4hlte gefundene Ger\u00e4t ist nicht mehr verf\u00fcgbar. Versuche es erneut oder gib den Host manuell ein."
+    },
+    "abort": {
+      "already_in_progress": "Dieses UniFi-Drive-Ger\u00e4t wird bereits konfiguriert.",
+      "already_configured": "Dieses UniFi-Drive-Ger\u00e4t ist bereits konfiguriert.",
+      "reauth_successful": "Die Neu-Authentifizierung war erfolgreich.",
+      "reconfigure_successful": "Die Neukonfiguration war erfolgreich.",
+      "not_unas_device": "Das gefundene Ger\u00e4t sieht nicht wie ein UniFi Drive / UNAS Ger\u00e4t aus.",
+      "wrong_device": "Die angegebenen Einstellungen zeigen auf einen anderen UniFi-Drive-Eintrag."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optionale UniFi-Drive-Funktionen",
+        "description": "Aktualisiere Abfrageintervall, L\u00fcftersteuerung, Snapshots und Wake-on-LAN. Der Eintrag wird nach dem Speichern neu geladen, damit ge\u00e4nderte Steuerungen und Abfragen aktiv werden.",
+        "data": {
+          "scan_interval": "Abfrageintervall in Sekunden",
+          "fan_control_enabled": "L\u00fcftermodus-Auswahl aktivieren",
+          "snapshot_buttons_enabled": "Snapshot-Steuerung aktivieren",
+          "discovery_debug": "Discovery-Debug-Logging aktivieren",
+          "wol_enabled": "Wake-on-LAN-Button aktivieren",
+          "wol_broadcast_address": "Wake-on-LAN-Broadcast-Adresse",
+          "wol_port": "Wake-on-LAN-UDP-Port",
+          "wol_mac_address": "Wake-on-LAN-MAC-Adresse"
+        }
+      }
+    },
+    "error": {
+      "invalid_scan_interval": "Das Abfrageintervall muss zwischen 30 und 3600 Sekunden liegen.",
+      "mac_required": "Bei aktiviertem Wake-on-LAN ist eine MAC-Adresse erforderlich.",
+      "invalid_mac_address": "Ung\u00fcltige Wake-on-LAN-MAC-Adresse.",
+      "invalid_broadcast_address": "Ung\u00fcltige Wake-on-LAN-Broadcast-Adresse. Verwende die Broadcast-Adresse des Subnetzes oder 255.255.255.255.",
+      "offline_without_wol": "Das UniFi-Drive-Ger\u00e4t ist derzeit offline. Aktiviere Wake-on-LAN mit einer MAC-Adresse oder warte, bis das Ger\u00e4t online ist, bevor du Feature-\u00c4nderungen speicherst."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "read_throughput": {
+        "name": "Lesedurchsatz"
+      },
+      "write_throughput": {
+        "name": "Schreibdurchsatz"
+      },
+      "total_storage": {
+        "name": "Gesamtspeicher"
+      },
+      "used_storage": {
+        "name": "Belegter Speicher"
+      },
+      "available_storage": {
+        "name": "Freier Speicher"
+      },
+      "usage_percent": {
+        "name": "Speicherauslastung"
+      },
+      "pool_count": {
+        "name": "Pool-Anzahl"
+      },
+      "overall_status": {
+        "name": "Gesamtstatus",
+        "state": {
+          "healthy": "Gesund",
+          "degraded": "Degradiert"
+        }
+      },
+      "pool_status": {
+        "name": "{pool_name} Status",
+        "state": {
+          "healthy": "Gesund",
+          "degraded": "Degradiert"
+        }
+      },
+      "pool_capacity": {
+        "name": "{pool_name} Kapazit\u00e4t"
+      },
+      "pool_used": {
+        "name": "{pool_name} Belegt"
+      },
+      "pool_available": {
+        "name": "{pool_name} Verf\u00fcgbar"
+      },
+      "pool_usage_percent": {
+        "name": "{pool_name} Auslastung"
+      },
+      "pool_raid_level": {
+        "name": "{pool_name} RAID-Level"
+      },
+      "pool_drive_count": {
+        "name": "{pool_name} Anzahl Festplatten"
+      },
+      "pool_rebuild_progress": {
+        "name": "{pool_name} Rebuild-Fortschritt"
+      },
+      "pool_sync_progress": {
+        "name": "{pool_name} Sync-Fortschritt"
+      },
+      "pool_at_risk_drive_count": {
+        "name": "{pool_name} Anzahl riskanter Festplatten"
+      },
+      "pool_average_drive_temperature": {
+        "name": "{pool_name} Durchschnittliche Festplattentemperatur"
+      },
+      "drive_status": {
+        "name": "{pool_name} {drive_name} Status",
+        "state": {
+          "optimal": "Optimal",
+          "at_risk": "Riskant"
+        }
+      },
+      "drive_temperature": {
+        "name": "{pool_name} {drive_name} Temperatur"
+      },
+      "drive_power_on_hours": {
+        "name": "{pool_name} {drive_name} Betriebsstunden"
+      },
+      "drive_remaining_life": {
+        "name": "{pool_name} {drive_name} Restlebensdauer"
+      },
+      "drive_bad_sectors": {
+        "name": "{pool_name} {drive_name} Fehlerhafte Sektoren"
+      },
+      "drive_uncorrectable_sectors": {
+        "name": "{pool_name} {drive_name} Unkorrigierbare Sektoren"
+      },
+      "snapshot_inventory": {
+        "name": "{target_name} Snapshot-Inventar"
+      },
+      "degraded_pool_count": {
+        "name": "Anzahl degradierter Pools"
+      },
+      "maintenance_pool_count": {
+        "name": "Anzahl Wartungs-Pools"
+      },
+      "at_risk_disk_count": {
+        "name": "Anzahl riskanter Festplatten"
+      },
+      "average_disk_temperature": {
+        "name": "Durchschnittliche Festplattentemperatur"
+      },
+      "system_ip": {
+        "name": "System-IP"
+      },
+      "system_uptime": {
+        "name": "Systemlaufzeit"
+      },
+      "unifi_os_version": {
+        "name": "UniFi-OS-Version"
+      },
+      "drive_version": {
+        "name": "Drive-Version"
+      },
+      "cpu_temperature": {
+        "name": "CPU-Temperatur"
+      },
+      "system_status": {
+        "name": "Systemstatus",
+        "state": {
+          "update_available": "Update verf\u00fcgbar",
+          "online": "Online",
+          "offline": "Offline",
+          "setup": "Einrichtung"
+        }
+      }
+    },
+    "binary_sensor": {
+      "device_online": {
+        "name": "Ger\u00e4teverbindung"
+      },
+      "storage_problem": {
+        "name": "Storage-Problem"
+      },
+      "maintenance_active": {
+        "name": "Wartung aktiv"
+      },
+      "pool_problem": {
+        "name": "{pool_name} Problem"
+      },
+      "pool_maintenance_active": {
+        "name": "{pool_name} Wartung aktiv"
+      }
+    },
+    "button": {
+      "shutdown": {
+        "name": "Herunterfahren"
+      },
+      "reboot": {
+        "name": "Neu starten"
+      },
+      "restart": {
+        "name": "Neu starten"
+      },
+      "wake_on_lan": {
+        "name": "Starten"
+      },
+      "backup_task": {
+        "name": "{task_name} Backup starten"
+      },
+      "snapshot_create": {
+        "name": "{target_name} Snapshot erstellen"
+      }
+    },
+    "select": {
+      "fan_mode": {
+        "name": "L\u00fcftermodus"
+      },
+      "snapshot_schedule": {
+        "name": "{target_name} Snapshot-Zeitplan"
+      },
+      "snapshot_weekday": {
+        "name": "{target_name} Snapshot-Wochentag"
+      }
+    },
+    "number": {
+      "snapshot_limit": {
+        "name": "{target_name} Snapshot-Limit"
+      },
+      "snapshot_month_day": {
+        "name": "{target_name} Snapshot-Monatstag"
+      }
+    },
+    "switch": {
+      "snapshot_enabled": {
+        "name": "{target_name} Snapshots"
+      }
+    },
+    "time": {
+      "snapshot_schedule_time": {
+        "name": "{target_name} Snapshot-Zeit"
+      }
+    },
+    "update": {
+      "unifi_os": {
+        "name": "UniFi OS"
+      },
+      "drive": {
+        "name": "Drive"
+      }
+    }
+  }
+}
